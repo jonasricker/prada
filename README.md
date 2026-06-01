@@ -1,13 +1,9 @@
 # [CVPR Findings 2026] PRADA: Probability-Ratio-Based Attribution and Detection of Autoregressive-Generated Images
 
-<div align="center">
-
 [![arXiv](https://img.shields.io/badge/arXiv-2511.20068-b31b1b)](https://arxiv.org/abs/2511.20068)
 
-</div>
-
-Simon Damm, Jonas Ricker, Henning Petzka, and Asja Fischer, Ruhr University Bochum
-Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Findings, 2026
+Simon Damm, Jonas Ricker, Henning Petzka, and Asja Fischer, Ruhr University Bochum  
+*Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Findings, 2026*
 
 This repository contains the official implementation of **PRADA** and information on how to use the **DARG dataset**.
 
