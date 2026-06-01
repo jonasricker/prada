@@ -1,6 +1,15 @@
 # [CVPR Findings 2026] PRADA: Probability-Ratio-Based Attribution and Detection of Autoregressive-Generated Images
 
-This repository contains the official implementation of *PRADA* and instructions to reproduce our experiments.
+<div align="center">
+
+[![arXiv](https://img.shields.io/badge/arXiv-2511.20068-b31b1b)](https://arxiv.org/abs/2511.20068)
+
+</div>
+
+Simon Damm, Jonas Ricker, Henning Petzka, and Asja Fischer, Ruhr University Bochum
+Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Findings, 2026
+
+This repository contains the official implementation of **PRADA** and information on how to use the **DARG dataset**.
 
 ## Setup
 We recommend using [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -15,9 +24,20 @@ Depending on your environment, you might have to make changes to `pyproject.toml
 ## The DARG Dataset (**D**ataset of **A**uto**R**egressive-**G**enerated Images)
 
 ### Generated Images
-Our generated images can be downloaded from [Zenodo](https://doi.org/10.5281/zenodo.20327169).
-It contains 155,000 images from 20 autoregressive image generators.
-Note that the evaluation in the paper uses a reduced subset.
+Our dataset can be downloaded from [Zenodo](https://doi.org/10.5281/zenodo.20327169).
+In total, It contains 155,000 images from 20 autoregressive image generators.
+- Class-to-Image (10,000 images per model, 10 per [ImageNet](https://image-net.org) class)
+  - [HMAR-d16/-d20/-d24/-d30](https://github.com/NVlabs/HMAR)
+  - [LlamaGen-B/-L](https://github.com/foundationvision/llamagen)
+  - [RAR-B/-L/-XL/-XXL](https://github.com/bytedance/1d-tokenizer/blob/main/README_RAR.md)
+  - [VAR-d16/-d20/-d24/-d30/-d36](https://github.com/FoundationVision/VAR)
+- Text-to-Image (1,000 images per model, prompts from [Synthbuster](https://zenodo.org/records/10066460), corresponding to real images from [RAISE-1k](https://loki.disi.unitn.it/RAISE))
+  - [Infinity-2B](https://github.com/FoundationVision/Infinity)
+  - [Janus-1B/-7B](https://github.com/deepseek-ai/Janus)
+  - [LlamaGen-XL](https://github.com/foundationvision/llamagen)
+  - [Switti-1024](https://github.com/yandex-research/switti)
+
+**Note:** The evaluation in the paper uses a reduced subset.
 
 ### Real Images
 - Download the validation set from the [official ImageNet website](https://image-net.org/challenges/LSVRC/2012/2012-downloads.php) and run `uv run scripts/prepare_imagenet.py path/to/imagenet/val` to recreate out subset of 10000 images.
@@ -37,14 +57,14 @@ uv run predict.py --real-image-dir data/darg/t2i/real --fake-image-dirs "['data/
 These commands will automatically use our pre-trained score functions.
 
 
-## Acknowledgments
-All code in `src/external` is copied (and slightly modified) from the original repositories:
+## External Dependencies
+Code in `src/external` contains external repositories (with slight modifications for fixing imports) that are subject to their own licenses:
 - [HMAR](https://github.com/NVlabs/HMAR)
 - [LlamaGen](https://github.com/foundationvision/llamagen)
 - [VAR](https://github.com/FoundationVision/VAR)
 - [RAR](https://github.com/bytedance/1d-tokenizer/blob/main/README_RAR.md)
 - [Infinity](https://github.com/FoundationVision/Infinity)
-- [Janus](github.com/deepseek-ai/Janus)
+- [Janus](https://github.com/deepseek-ai/Janus)
 - [Switti](https://github.com/yandex-research/switti)
 
 ## Citation
