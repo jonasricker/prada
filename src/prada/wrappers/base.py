@@ -156,6 +156,8 @@ class Wrapper(ABC):
         self,
         output_dir: str | Path,
         prompts_csv_path: str,
+        name_col: str,
+        prompt_col: str,
         batch_size: int = 1,
         seed: int = 0,
         **kwargs
@@ -165,7 +167,7 @@ class Wrapper(ABC):
         output_dir.mkdir(exist_ok=True, parents=True)
 
         df = pd.read_csv(prompts_csv_path)
-        prompts, filenames = df["Prompt"], df["image name (matching Raise-1k)"]
+        prompts, filenames = df[prompt_col], df[name_col]
 
         for indices in tqdm(
             itertools.batched(range(len(prompts)), n=batch_size),

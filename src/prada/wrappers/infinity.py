@@ -102,15 +102,14 @@ class InfinityWrapper(Wrapper):
         self.scale_lengths = [h * w for (_, h, w) in scale_schedule]
 
     @torch.inference_mode()
-    def prompt_to_image(self, prompt, output_file="ipynb_tmp.jpg", h_div_w=1 / 1, seed=42):
-        # print(f"Generating image for prompt: {prompt}, saving it to {output_file}")
-        # params from 'interactive_infer.pynb' -- can/should be adapted
+    def generate_image(self, condition_B: Tensor | list[str], seed: int) -> dict[str, Tensor]:
         cfg = 3
         tau = 0.5
-
-        # h_div_w = h_div_w # aspect ratio, height:width
-        # seed = random.randint(0, 10000) # fixed seed
         enable_positive_prompt = 0
+        h_div_w = 1 / 1
+
+        if not isinstance(condition_B, list) or len(condition_B) > 1:
+            raise ValueError("Infinity can only be used with batch_size=1.")
 
         h_div_w_template_ = h_div_w_templates[np.argmin(np.abs(h_div_w_templates - h_div_w))]
         scale_schedule = dynamic_resolution_h_w[h_div_w_template_][self.args.pn]["scales"]
@@ -120,7 +119,7 @@ class InfinityWrapper(Wrapper):
             self.vae,
             self.text_tokenizer,
             self.text_encoder,
-            prompt,
+            condition_B[0],
             g_seed=seed,
             gt_leak=0,
             gt_ls_Bl=None,
@@ -132,47 +131,8 @@ class InfinityWrapper(Wrapper):
             sampling_per_bits=self.args.sampling_per_bits,
             enable_positive_prompt=enable_positive_prompt,
         )
-        dir_name = osp.dirname(output_file)
-        if dir_name:  # only create if not empty
-            os.makedirs(dir_name, exist_ok=True)
-        # os.makedirs(osp.dirname(output_file), exist_ok=True)
-        cv2.imwrite(output_file, generated_image.cpu().numpy())
-        # print(f'Save to {osp.abspath(output_file)}')
-
-    @torch.inference_mode()
-    def prompts_to_image_imagenet(self, output_dir, list_of_classes, n_samples_per_class=10, synthbuster=False):
-        print(f"Generating {n_samples_per_class} samples for each class in {output_dir}")
-
-        prefix = "a photo of a"  # simplest prompt - adapt if necessary - might have to little variation? change the prompting?
-        for i, class_name in tqdm(enumerate(list_of_classes)):
-            prompt = f"{prefix} {class_name}"
-            for j in range(n_samples_per_class):
-                self.prompt_to_image(prompt, output_file=f"{output_dir}/{i:03d}/{j:04d}.png")
-
-    def prompts_to_image_synthbuster(
-        self, output_dir, prompts_csv, n_samples_per_class=1, correct_aspect_ratios=False, batch_size=1, seed=0
-    ):
-        print(f"Generating {n_samples_per_class} samples for each entry in {prompts_csv}")
-
-        df = pd.read_csv(prompts_csv)
-        for i, row in tqdm(df.iterrows(), total=len(df)):
-            prompt = row["Prompt"]
-            img_name = row["image name (matching Raise-1k)"]
-            if correct_aspect_ratios:
-                h_div_w = str(row["Midjourney aspect ratio"])  # using this column for aspect ratio...
-                h_div_w = h_div_w.replace(":", "/")
-                h_div_w = 1 / eval(h_div_w)  # Midjourney seems to be w_div_h?
-            else:
-                h_div_w = 1 / 1
-            if n_samples_per_class == 1:
-                self.prompt_to_image(prompt, output_file=f"{output_dir}/{img_name}.png", h_div_w=h_div_w)
-            else:
-                for j in range(n_samples_per_class):
-                    self.prompt_to_image(prompt, output_file=f"{output_dir}/{img_name}_{j:04d}.png", h_div_w=h_div_w)
-
-    @torch.inference_mode()
-    def generate_image(self, label_B, seed):
-        pass  # not applicable here! # double check, c2i might be possible as well...?
+        generated_image = generated_image[:, :, [2, 1, 0]]  # BGR -> RGB
+        return dict(image_B3HW=generated_image.float().permute(2, 0, 1).unsqueeze(0) / 255)
 
     @torch.inference_mode()
     def get_ae_rec_and_quant_error(self, image_B3HW, return_image=False):
@@ -579,9 +539,6 @@ class InfinityWrapper(Wrapper):
             # print(f"cost: {time.time() - sstt}, infinity cost={time.time() - stt}")
             img = img_list[0]
             return img
-
-        # generate the sample!
-        # prompt = "The image features a smiling woman holding a pizza slice and a glass of wine."
 
         generated_image = gen_one_img(
             self.infinity,

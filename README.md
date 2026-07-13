@@ -35,6 +35,8 @@ In total, It contains 155,000 images from 20 autoregressive image generators.
 
 **Note:** The evaluation in the paper uses a reduced subset.
 
+**Generating your own images:** If you need more images or would like to reproduce our dataset, please refer to `scripts/generate_images.py`.
+
 ### Real Images
 - Download the validation set from the [official ImageNet website](https://image-net.org/challenges/LSVRC/2012/2012-downloads.php) and run `uv run scripts/prepare_imagenet.py path/to/imagenet/val` to recreate out subset of 10000 images.
 - Download `RAISE_1k.csv` from the [RAISE-1k website](https://loki.disi.unitn.it/RAISE/confirm.php?package=1k) and run `uv run scripts/prepare_raise1k.py path/to/RAISE_1k.csv` to download and convert the images.

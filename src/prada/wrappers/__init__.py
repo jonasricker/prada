@@ -18,9 +18,9 @@ def get_wrapper(model: str, **kwargs):
     elif model == "llamagen":
         from .llamagen import LlamaGenWrapper
 
-        if variant == "xl":
+        if variant.startswith("xl"):
             return LlamaGenWrapper(
-                gpt_model_name=variant, gpt_type="t2i", gpt_stage_t2i="stage2", image_size=512, **kwargs
+                gpt_model_name="xl", gpt_type="t2i", gpt_stage_t2i="stage2", image_size=512, **kwargs
             )
         else:
             return LlamaGenWrapper(gpt_model_name=variant.removesuffix("256"), **kwargs)
@@ -35,7 +35,7 @@ def get_wrapper(model: str, **kwargs):
 
         return HMARWrapper(model_depth=variant, **kwargs)
 
-    elif model == "infinity_2b":
+    elif model == "infinity":
         from .infinity import InfinityWrapper
 
         return InfinityWrapper(**kwargs)

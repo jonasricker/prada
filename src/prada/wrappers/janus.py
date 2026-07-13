@@ -17,10 +17,6 @@ from prada.misc import apply_to_dict
 
 from .base import Wrapper
 
-# CAUTION:
-# - janus requirements differ from current uv env (torch==2.0.1...)
-# - test whether that makes a difference...
-
 
 class JanusWrapper(Wrapper):
     range_after_transform = (-1, 1)  # just as Llamagen (Janus uses the same VQ-VAE as Llamagen)
